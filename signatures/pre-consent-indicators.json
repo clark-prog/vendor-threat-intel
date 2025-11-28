@@ -1,0 +1,65 @@
+{
+  "$schema": "./schema/signature.schema.json",
+  "name": "Pre-Consent Tracking Indicators",
+  "version": "1.0.0",
+  "description": "Signatures for detecting data collection that occurs before user consent",
+  "lastUpdated": "2025-01-28",
+  "indicators": [
+    {
+      "id": "PRECONSENT-001",
+      "name": "Immediate Script Injection",
+      "description": "Tracking script loads in <head> before any consent check",
+      "severity": "HIGH",
+      "category": "pre_consent"
+    },
+    {
+      "id": "PRECONSENT-002",
+      "name": "Data Transmission Before Consent Banner",
+      "description": "Network requests containing PII sent before consent UI appears",
+      "severity": "CRITICAL",
+      "category": "pre_consent"
+    },
+    {
+      "id": "PRECONSENT-003",
+      "name": "Cookie Set Before Consent",
+      "description": "Tracking cookies placed before consent obtained",
+      "severity": "HIGH",
+      "category": "pre_consent",
+      "cookie_patterns": [
+        {"pattern": "_rb2b_*", "vendor": "RB2B"},
+        {"pattern": "_6si_*", "vendor": "6sense"},
+        {"pattern": "_zi_*", "vendor": "ZoomInfo"},
+        {"pattern": "_ga", "vendor": "Google Analytics"}
+      ]
+    },
+    {
+      "id": "PRECONSENT-004",
+      "name": "Fingerprinting Before Consent",
+      "description": "Device fingerprinting executed before consent obtained",
+      "severity": "CRITICAL",
+      "category": "pre_consent",
+      "apis_to_monitor": [
+        "canvas.toDataURL()",
+        "WebGLRenderingContext.getParameter()",
+        "AudioContext.createOscillator()",
+        "navigator.plugins"
+      ]
+    },
+    {
+      "id": "PRECONSENT-005",
+      "name": "Third-Party Enrichment Pre-Consent",
+      "description": "IP-to-company or email enrichment API calls before consent",
+      "severity": "CRITICAL",
+      "category": "pre_consent",
+      "domains_to_watch": [
+        "clearbit.com",
+        "fullcontact.com",
+        "peopledatalabs.com",
+        "zoominfo.com",
+        "6sense.com",
+        "bombora.com",
+        "demandbase.com"
+      ]
+    }
+  ]
+}

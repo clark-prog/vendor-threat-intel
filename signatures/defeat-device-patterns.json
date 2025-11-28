@@ -1,0 +1,97 @@
+{
+  "$schema": "./schema/signature.schema.json",
+  "name": "Defeat Device Detection Patterns",
+  "version": "1.0.0",
+  "description": "Signatures for detecting defeat devices (Weeping Angel patterns) in tracking scripts",
+  "lastUpdated": "2025-01-28",
+  "patterns": [
+    {
+      "id": "WEEPING-001",
+      "name": "Navigator Webdriver Check",
+      "description": "Script checks navigator.webdriver to detect automated testing tools",
+      "severity": "CRITICAL",
+      "category": "defeat_device",
+      "detection": {
+        "type": "code_pattern",
+        "patterns": [
+          "navigator.webdriver",
+          "navigator['webdriver']",
+          "window.navigator.webdriver"
+        ]
+      },
+      "context": "This flag is true in automated browsers (Selenium, Puppeteer, Playwright). Checking it suggests different behavior for auditors vs real users.",
+      "vendors_observed": ["rb2b", "6sense", "zoominfo"],
+      "references": ["https://www.w3.org/TR/webdriver/#dom-navigator-webdriver"]
+    },
+    {
+      "id": "WEEPING-002",
+      "name": "Selenium Detection",
+      "description": "Script checks for Selenium-specific properties",
+      "severity": "CRITICAL",
+      "category": "defeat_device",
+      "detection": {
+        "type": "code_pattern",
+        "patterns": [
+          "window.callSelenium",
+          "window._selenium",
+          "_Selenium_IDE_Recorder",
+          "__webdriver_script_fn",
+          "__driver_evaluate",
+          "__webdriver_evaluate",
+          "__selenium_evaluate"
+        ]
+      },
+      "context": "Detection of Selenium-specific window properties indicates bot/auditor detection.",
+      "vendors_observed": ["zoominfo"]
+    },
+    {
+      "id": "WEEPING-003",
+      "name": "Puppeteer Detection",
+      "description": "Script checks for Puppeteer-specific properties",
+      "severity": "CRITICAL",
+      "category": "defeat_device",
+      "detection": {
+        "type": "code_pattern",
+        "patterns": [
+          "navigator.plugins.length === 0",
+          "navigator.languages === ''",
+          "window.outerWidth === 0",
+          "window.outerHeight === 0"
+        ]
+      },
+      "context": "Headless browser detection patterns commonly used to identify security researchers.",
+      "vendors_observed": ["rb2b"]
+    },
+    {
+      "id": "WEEPING-004",
+      "name": "DevTools Detection",
+      "description": "Script detects when browser DevTools are open",
+      "severity": "HIGH",
+      "category": "defeat_device",
+      "detection": {
+        "type": "code_pattern",
+        "patterns": [
+          "window.devtools",
+          "window.Firebug",
+          "console.profile",
+          "debugger",
+          "window.outerHeight - window.innerHeight > 200"
+        ]
+      },
+      "context": "DevTools detection suggests script modifies behavior when being inspected.",
+      "vendors_observed": ["various"]
+    }
+  ],
+  "detection_methodology": {
+    "static_analysis": [
+      "Search script source for pattern strings",
+      "Analyze minified code for obfuscated variants",
+      "Check for conditional branches based on detection results"
+    ],
+    "dynamic_analysis": [
+      "Compare behavior with webdriver=true vs false",
+      "Monitor network requests in both modes",
+      "Diff DOM modifications between modes"
+    ]
+  }
+}
